@@ -154,7 +154,7 @@ h1{margin:0;font:700 40px/1.05 "Barlow Condensed","Arial Narrow",Arial,sans-seri
 <div class="jug" id="voiceBox" hidden>
 <span class="lab">Dictado por voz</span>
 <p class="tip" id="voiceTxt"></p>
-<label class="team" style="padding:0">Calidad<select id="voiceSel"><option value="base">Entiende mejor (baja unos 80 MB)</option><option value="tiny">Más rápido (baja unos 40 MB)</option></select></label>
+<label class="team" style="padding:0">Calidad<select id="voiceSel"><option value="small">Entiende mucho mejor (baja unos 250 MB, tarda más)</option><option value="base">Intermedio (baja unos 80 MB)</option><option value="tiny">Más rápido (baja unos 40 MB)</option></select></label>
 <div class="prog" id="voiceBar" hidden><i style="width:0%"></i></div>
 <div class="row"><button id="voiceNo" class="btn">Ahora no</button><button id="voiceGo" class="btn pri2">Bajar una sola vez</button></div>
 </div>
@@ -980,7 +980,7 @@ setInterval(tick,500);
 
 /* ---------- dictado: Whisper en el dispositivo, sin cuenta ni créditos ---------- */
 const VOZK='voz-catri-v1',TFJS='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
-const VMODELS={base:'onnx-community/whisper-base',tiny:'Xenova/whisper-tiny'};
+const VMODELS={small:'Xenova/whisper-small',base:'onnx-community/whisper-base',tiny:'Xenova/whisper-tiny'};
 const voiceOK=!framed&&window.isSecureContext&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!!window.MediaRecorder;
 let vmodel='base',engine=null,engineP=null,rec=null,jobs=Promise.resolve(),njobs=0;const pendQ=[],pendNotes=new Map();
 const vflag=()=>{try{const v=localStorage.getItem(VOZK);if(VMODELS[v]){vmodel=v;return true}}catch(e){}return false};
@@ -1004,7 +1004,8 @@ w.postMessage({t:'load',model:VMODELS[vmodel]})});
 engineP.then(()=>{$('voiceBox').hidden=true;dictUI()},()=>{engineP=null;if(vworker){vworker.terminate();vworker=null}dictUI()});return engineP}
 async function toPcm(blob){const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();
 try{const buf=await ac.decodeAudioData(await blob.arrayBuffer()),off=new OfflineAudioContext(1,Math.max(1,Math.ceil(buf.duration*16000)),16000),src=off.createBufferSource();
-src.buffer=buf;src.connect(off.destination);src.start();return(await off.startRendering()).getChannelData(0)}finally{ac.close()}}
+src.buffer=buf;src.connect(off.destination);src.start();const pcm=(await off.startRendering()).getChannelData(0);let pk=0;for(let i=0;i<pcm.length;i++){const a=Math.abs(pcm[i]);if(a>pk)pk=a}
+if(pk>.01&&pk<.9){const g=.9/pk;for(let i=0;i<pcm.length;i++)pcm[i]*=g}return pcm}finally{ac.close()}}
 function cleanSpeech(s){s=String(s||'').replace(/\[[^\]]*\]|\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();return /amara\.org|subt[ií]tulos (realizados|por)|gracias por ver/i.test(s)?'':s}
 function deliver(job,text){const i=pendQ.indexOf(job);if(i>=0)pendQ.splice(i,1);
 const msg=text===null?'No se pudo pasar la voz a texto. Probá de nuevo o escribilo.':!text?'No se entendió. Probá de nuevo, más cerca del micrófono.':'';
@@ -1018,7 +1019,7 @@ function enqueue(job,blobP){njobs++;if(job.target.kind==='quick')pendQ.push(job)
 jobs=jobs.then(async()=>{let text=null;try{const pcm=await toPcm(await blobP);if(pcm.length<6400)text='';else{const asr=await loadEngine(),out=await asr(pcm);text=cleanSpeech(out.text)}}catch(e){text=null}
 njobs--;deliver(job,text);dictUI()})}
 async function recStart(target){let stream;
-try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}})}
+try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
 catch(e){vsay(e&&e.name==='NotFoundError'?'No encontré un micrófono en este dispositivo.':'Falta el permiso del micrófono. Dáselo en el navegador y probá de nuevo.');return}
 if(rec){stream.getTracks().forEach(x=>x.stop());return}
 const mr=new MediaRecorder(stream),chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
@@ -1028,7 +1029,7 @@ const blobP=new Promise(res=>{r.mr.onstop=()=>{r.stream.getTracks().forEach(x=>x
 try{r.mr.stop()}catch(e){}enqueue(r.job,blobP);dictUI()}
 function voiceSetup(){const box=$('voiceBox');box.hidden=false;$('voiceSel').value=vmodel;$('voiceBar').hidden=true;$('voiceGo').hidden=!voiceOK;$('voiceSel').parentElement.hidden=!voiceOK;
 $('voiceTxt').textContent=!voiceOK?(framed?'El dictado funciona cuando abrís la app desde su propio link, fuera de Claude. Acá adentro no hay acceso al micrófono ni se puede bajar el motor de voz.':'Este navegador no deja usar el micrófono acá. Abrí la app desde un link que empiece con https.')
-:engine?'El dictado ya está listo. Si en tu celular tarda mucho, probá la opción Más rápido: tarda menos pero entiende un poco peor.'
+:engine?'El dictado ya está listo. Si en tu celular tarda mucho, probá una calidad más liviana. Si entiende mal, probá Entiende mucho mejor: pesa más y tarda más en pasar la voz a texto.'
 :'Se baja una sola vez. Hacelo con wifi y antes del partido. Después queda guardado en el celular: no gasta datos ni plata, y lo que decís no sale del teléfono.';
 $('voiceGo').textContent=engine?'Cambiar la calidad':'Bajar una sola vez'}
 function dictToggle(target){if(rec){const same=rec.job.target.kind===target.kind&&rec.job.target.f===target.f;recStop();if(same)return}
