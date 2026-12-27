@@ -30,14 +30,14 @@ h2{margin:0;font:700 34px/1.05 "Barlow Condensed","Arial Narrow",Arial,sans-seri
 <style>
 header{max-width:1240px;margin:0 auto;padding:16px 16px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 h1{margin:0;font:700 40px/1.05 "Barlow Condensed","Arial Narrow",Arial,sans-serif;display:flex;align-items:center;gap:12px}
-.cn{width:44px;height:44px;border-radius:22px;background:var(--vi);display:inline-flex;align-items:center;justify-content:center;font:800 22px/1 "Barlow Condensed",Arial,sans-serif;flex:none;color:var(--on)}
+.cn{width:54px;height:32px;flex:none;color:var(--vi)}
 .tabs{display:flex;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin-left:auto}
 .tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;padding:0 14px;font-weight:600}
 .tabs button[aria-selected=true]{background:var(--vi);color:var(--on)}
 @media(max-width:560px){.tabs{margin-left:0;width:100%}.tabs button{flex:1;padding:0 2px;font-size:14px}}
 </style>
 <header>
-<h1><span class="cn" aria-hidden="true">CN</span>Pizarra táctica</h1>
+<h1><svg class="cn" aria-hidden="true" viewBox="0 3 30 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.24 7.76A6 6 0 1 0 12.24 16.24"/><path d="M9.48 7.27 12.24 7.76 11.75 5"/><path d="M17 18V8.8M26 15.2V6"/><path d="M18.5 8.2 24.5 15.8" stroke-dasharray="1.5 2.1"/><circle cx="17" cy="6" r="1.9" fill="currentColor" stroke="none"/><circle cx="26" cy="18" r="1.9" fill="currentColor" stroke="none"/></svg>Pizarra táctica</h1>
 <nav class="tabs" role="tablist" aria-label="Secciones">
 <button role="tab" data-v="guia" aria-selected="true">Guía</button>
 <button role="tab" data-v="partido" aria-selected="false">Partido</button>
@@ -383,7 +383,7 @@ textarea.inp{resize:vertical;min-height:68px}
 <span class="lab" style="margin-top:6px">A tu gusto</span>
 <div>
 <label class="crow"><span>Fondo de las placas y de la app</span><code id="x_bg"></code><input type="color" id="c_bg"></label>
-<label class="crow"><span>Color de marca: botones, números y el sello CN</span><code id="x_acc"></code><input type="color" id="c_acc"></label>
+<label class="crow"><span>Color de marca: botones, números y el logo CN</span><code id="x_acc"></code><input type="color" id="c_acc"></label>
 <label class="crow"><span>Fichas de tu equipo</span><code id="x_A"></code><input type="color" id="c_A"></label>
 <label class="crow"><span>Fichas del rival</span><code id="x_B"></code><input type="color" id="c_B"></label>
 <label class="crow"><span>Césped de la cancha</span><code id="x_pitch"></code><input type="color" id="c_pitch"></label>
@@ -617,8 +617,7 @@ const sg=signed?S.sign.trim():'';
 if(sg){const W=cv.width,H=cv.height,u=Math.max(W,H)/100,r=2.2*u,mx=W-3.2*u,my=H-4.2*u;
 c.font=`600 ${2.1*u}px ${BA}`;const tw=c.measureText(sg).width,bx=mx-tw-1.2*u-r;
 c.fillStyle=rgba(D.bg,.6);rr(c,bx-r-1.2*u,my-r-1.1*u,tw+2*r+3.6*u,2*r+2.2*u,r+1.1*u);c.fill();
-c.beginPath();c.arc(bx,my,r,0,2*P2);c.fillStyle=D.acc;c.fill();
-c.fillStyle=D.on;c.font=`800 ${1.9*u}px ${BC}`;c.fillText('CN',bx,my+.1*u);
+cnMark(c,bx,my,1.3*r,D.acc);
 c.fillStyle=D.ink;c.textAlign='right';c.font=`600 ${2.1*u}px ${BA}`;c.fillText(sg,mx,my+.1*u)}
 return cv;
 }
@@ -740,7 +739,13 @@ if(msg){c.fillStyle=MU;c.font=`600 28px ${BA}`;c.textAlign='center';c.textBaseli
 c.restore()}
 function headBar(c,label,n){c.globalAlpha=1;c.fillStyle=BG;c.fillRect(0,0,1080,1350);c.textBaseline='top';c.textAlign='left';
 c.fillStyle=MU;c.font=`600 28px ${BA}`;c.fillText(label,72,76);c.textAlign='right';c.fillStyle=WH;c.font=`700 32px ${BC}`;c.fillText(CURN+'/'+CURT,1008,74);c.textAlign='left'}
-function badge(c,x,y,r,fs){c.globalAlpha=1;c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=VI;c.fill();c.fillStyle=D.on;c.font=`800 ${fs}px ${BC}`;c.textAlign='center';c.textBaseline='middle';c.fillText('CN',x,y+1);c.textAlign='left';c.textBaseline='top'}
+function cnMark(c,x,y,h,col){const k=h/15.6;c.save();c.translate(x-14.9*k,y-12*k);c.scale(k,k);c.globalAlpha=1;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1.6;c.lineCap='round';c.lineJoin='round';c.setLineDash([]);
+c.beginPath();c.arc(8,12,6,-Math.PI/4,Math.PI/4,true);c.stroke();
+c.beginPath();c.moveTo(9.48,7.27);c.lineTo(12.24,7.76);c.lineTo(11.75,5);c.stroke();
+c.beginPath();c.moveTo(17,18);c.lineTo(17,8.8);c.moveTo(26,15.2);c.lineTo(26,6);c.stroke();
+c.setLineDash([1.5,2.1]);c.beginPath();c.moveTo(18.5,8.2);c.lineTo(24.5,15.8);c.stroke();c.setLineDash([]);
+c.beginPath();c.arc(17,6,1.9,0,7);c.fill();c.beginPath();c.arc(26,18,1.9,0,7);c.fill();c.restore()}
+function badge(c,x,y,r,fs){cnMark(c,x,y,1.3*r,VI);c.textAlign='left';c.textBaseline='top'}
 const nameOf=()=>String(P.por.name||'').trim();
 function foot(c,right){c.globalAlpha=1;c.fillStyle=rgba(WH,.25);c.fillRect(72,1222,936,2);badge(c,94,1268,22,22);
 c.textBaseline='middle';const nm=nameOf(),hd=S.sign.trim();let x=128;
